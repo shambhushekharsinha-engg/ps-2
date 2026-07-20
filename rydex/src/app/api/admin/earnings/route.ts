@@ -23,7 +23,7 @@ export async function GET() {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
     const bookings = await Booking.find({
-      paymentStatus: "paid",
+      paymentStatus: { $in: ["paid", "cash"] },
       createdAt: { $gte: sevenDaysAgo }
     }).select("adminCommission createdAt");
 
