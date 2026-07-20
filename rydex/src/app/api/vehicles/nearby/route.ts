@@ -9,11 +9,21 @@ export async function POST(req: NextRequest) {
 
     const { latitude, longitude, vehicleType } = await req.json()
 
-    if (!latitude || !longitude) {
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+
+    if (
+      isNaN(lat) ||
+      isNaN(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
       return NextResponse.json(
-        { message: "Coordinates required" },
+        { message: "Invalid latitude or longitude coordinates" },
         { status: 400 }
-      )
+      );
     }
 
     // 1️⃣ Find nearby vendors
@@ -25,12 +35,14 @@ export async function POST(req: NextRequest) {
         $near: {
           $geometry: {
             type: "Point",
-            coordinates: [longitude, latitude]
+            coordinates: [lng, lat]
           },
           $maxDistance: 5000
         }
       }
-    }).select("_id")
+    })
+      .select("_id")
+      .limit(30);
 
     const vendorIds = vendors.map(v => v._id)
 
