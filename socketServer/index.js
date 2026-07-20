@@ -42,24 +42,33 @@ app.post("/emit", async (req, res) => {
 io.on("connection", (socket) => {
 
   socket.on("identity", async (userId) => {
+    try {
+      if (!userId || !mongoose.Types.ObjectId.isValid(userId)) return;
 
-    socket.userId = userId
+      const user = await User.findById(userId);
+      if (!user) return;
 
-    await User.findByIdAndUpdate(userId, {
-      socketId: socket.id,
-      isOnline: true
-    })
+      socket.userId = userId;
 
-  })
+      await User.findByIdAndUpdate(userId, {
+        socketId: socket.id,
+        isOnline: true
+      });
+    } catch (err) {
+      console.error("Socket identity error:", err);
+    }
+  });
 
 // server.js — sab jagah ek hi format rakho
 
 socket.on("join-booking", (bookingId) => {
+  if (!bookingId) return;
   console.log("joining room:", `booking-${bookingId}`);
   socket.join(`booking-${bookingId}`);  // ← prefix add karo
 });
 
 socket.on("driver-location-update", (data) => {
+  if (!data?.bookingId) return;
   io.to(`booking-${data.bookingId}`)   // ✅ already sahi
     .emit("driver-location", {
       latitude: data.latitude,
@@ -69,36 +78,41 @@ socket.on("driver-location-update", (data) => {
 });
 
 socket.on("chat-message", (msg) => {
+  if (!msg?.rideId) return;
   console.log("chat to room:", `booking-${msg.rideId}`);
   io.to(`booking-${msg.rideId}`).emit("chat-message", msg);  // ← prefix add karo
 });
 
   socket.on("update-location", async ({ latitude, longitude }) => {
+    try {
+      if (!socket.userId || latitude === undefined || longitude === undefined) return;
 
-    if (!socket.userId) return
-
-    await User.findByIdAndUpdate(socket.userId, {
-      location: {
-        type: "Point",
-        coordinates: [longitude, latitude]
-      }
-    })
-
-  })
+      await User.findByIdAndUpdate(socket.userId, {
+        location: {
+          type: "Point",
+          coordinates: [longitude, latitude]
+        }
+      });
+    } catch (err) {
+      console.error("Socket update-location error:", err);
+    }
+  });
  
 
   socket.on("disconnect", async () => {
+    try {
+      if (!socket.userId) return;
 
-    if (!socket.userId) return
+      await User.findByIdAndUpdate(socket.userId, {
+        isOnline: false,
+        socketId: null
+      });
+    } catch (err) {
+      console.error("Socket disconnect error:", err);
+    }
+  });
 
-    await User.findByIdAndUpdate(socket.userId, {
-      isOnline: false,
-      socketId: null
-    })
-
-  })
-
-})
+});
 
 
 
