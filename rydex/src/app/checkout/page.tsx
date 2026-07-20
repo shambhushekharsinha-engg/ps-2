@@ -200,6 +200,25 @@ export default function CheckoutPage() {
     })();
   }, []);
 
+  /* ── HTTP POLLING FALLBACK ── */
+  useEffect(() => {
+    if (status !== "requested" && status !== "awaiting_payment") return;
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch("/api/booking/my-active");
+        const data = await res.json();
+        if (data.booking && data.booking.status !== status) {
+          setStatus(data.booking.status);
+        }
+      } catch (e) {
+        console.error("Polling fallback error:", e);
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [status]);
+
   /* ── awaiting_payment → payment after 2s ── */
   useEffect(() => {
     if (status !== "awaiting_payment") return;
