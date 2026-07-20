@@ -13,8 +13,16 @@ function GeoUpdater({ userId }: { userId: string | undefined }) {
 
     socketRef.current = getSocket();
 
-    // ✅ Emit identity only once
-    socketRef.current.emit("identity", userId);
+    const handleConnect = () => {
+      socketRef.current.emit("identity", userId);
+    };
+
+    socketRef.current.on("connect", handleConnect);
+
+    // If socket is already connected when component mounts, trigger identity emit
+    if (socketRef.current.connected) {
+      handleConnect();
+    }
        
     const watcher = navigator.geolocation.watchPosition(
       (pos) => {
@@ -40,6 +48,7 @@ function GeoUpdater({ userId }: { userId: string | undefined }) {
 
     return () => {
       navigator.geolocation.clearWatch(watcher);
+      socketRef.current.off("connect", handleConnect);
     };
   }, [userId]);
 
