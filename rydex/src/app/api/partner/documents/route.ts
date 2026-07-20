@@ -82,6 +82,36 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    /* ========= FILE TYPE & SIZE VALIDATION ========= */
+    const ALLOWED_MIME_TYPES = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+      "application/pdf",
+    ];
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+    const validateFile = (file: Blob | null, name: string) => {
+      if (!file) return null;
+      if (file.size > MAX_FILE_SIZE) {
+        return `${name} exceeds 5MB size limit.`;
+      }
+      if (file.type && !ALLOWED_MIME_TYPES.includes(file.type)) {
+        return `${name} invalid file type. Only JPEG, PNG, WebP, and PDF are allowed.`;
+      }
+      return null;
+    };
+
+    const errorMsg =
+      validateFile(aadhaar, "Aadhaar") ||
+      validateFile(license, "License") ||
+      validateFile(rc, "RC");
+
+    if (errorMsg) {
+      return NextResponse.json({ message: errorMsg }, { status: 400 });
+    }
+
     const updatePayload: any = {
       status: "pending",
       rejectionReason: null,

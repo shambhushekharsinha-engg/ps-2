@@ -41,6 +41,19 @@ export async function POST(req: NextRequest) {
 
     /* ---------- IMAGE UPDATE (OPTIONAL) ---------- */
     if (image && image.size > 0) {
+      if (image.size > 5 * 1024 * 1024) {
+        return NextResponse.json(
+          { message: "Image size exceeds 5MB limit" },
+          { status: 400 }
+        );
+      }
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      if (image.type && !allowed.includes(image.type)) {
+        return NextResponse.json(
+          { message: "Invalid image format. Only JPEG, PNG, and WebP are allowed." },
+          { status: 400 }
+        );
+      }
       const imageUrl = await uploadOnCloudinary(image);
       vehicle.imageUrl = imageUrl;
       updated = true;
