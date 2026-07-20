@@ -26,24 +26,12 @@ export async function GET() {
        STATS
     ================================ */
 
-    const totalVendors = await User.countDocuments({
-      role: "vendor",
-    });
-
-    const approved = await User.countDocuments({
-      role: "vendor",
-      vendorStatus: "approved",
-    });
-
-    const pending = await User.countDocuments({
-      role: "vendor",
-      vendorStatus: "pending",
-    });
-
-    const rejected = await User.countDocuments({
-      role: "vendor",
-      vendorStatus: "rejected",
-    });
+    const [totalVendors, approved, pending, rejected] = await Promise.all([
+      User.countDocuments({ role: "vendor" }),
+      User.countDocuments({ role: "vendor", vendorStatus: "approved" }),
+      User.countDocuments({ role: "vendor", vendorStatus: "pending" }),
+      User.countDocuments({ role: "vendor", vendorStatus: "rejected" }),
+    ]);
 
     /* ================================
        PENDING VENDOR REVIEWS
