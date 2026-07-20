@@ -47,6 +47,21 @@ export async function POST(req: Request) {
     );
   }
 
+  // Prevent double booking of driver
+  const driverBusy = await Booking.findOne({
+    driver: driverId,
+    status: {
+      $in: ["requested", "awaiting_payment", "confirmed", "started"],
+    },
+  });
+
+  if (driverBusy) {
+    return NextResponse.json(
+      { message: "Driver is currently assigned to another active ride." },
+      { status: 400 }
+    );
+  }
+
   // Prevent duplicate active booking
   const existing = await Booking.findOne({
     user: session.user.id,
