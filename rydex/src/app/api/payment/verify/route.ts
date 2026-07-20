@@ -1,8 +1,8 @@
 import connectDb from "@/lib/db"
 import Booking from "@/models/booking.model"
 import crypto from "crypto"
-
-
+import razorpay from "@/lib/razorpay"
+import PartnerBank from "@/models/partnerBank.model"
 
 export async function POST(req: Request) {
 
@@ -44,6 +44,24 @@ export async function POST(req: Request) {
   booking.partnerAmount = partnerAmount
 
   await booking.save()
+
+  /* TRIGGER RAZORPAY ROUTE SPLIT TRANSFER */
+  try {
+    const partnerBank = await PartnerBank.findOne({ owner: booking.driver })
+    if (partnerBank?.linkedAccountId) {
+      await razorpay.payments.transfer(razorpay_payment_id, {
+        transfers: [
+          {
+            account: partnerBank.linkedAccountId,
+            amount: Math.round(partnerAmount * 100), // convert to paise
+            currency: "INR"
+          }
+        ]
+      })
+    }
+  } catch (err) {
+    console.error("Razorpay Route split transfer failed:", err)
+  }
 
   return Response.json({
     success:true,
