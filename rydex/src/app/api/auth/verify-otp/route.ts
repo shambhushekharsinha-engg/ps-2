@@ -21,9 +21,11 @@ console.log(otp)
       );
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     /* ---------- FIND USER ---------- */
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
       return NextResponse.json(

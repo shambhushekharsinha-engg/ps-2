@@ -31,9 +31,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     /* ---------- CHECK EXISTING USER ---------- */
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: normalizedEmail });
 
     if (existingUser && existingUser.isEmailVerified) {
       return NextResponse.json(
@@ -64,7 +66,7 @@ export async function POST(req: NextRequest) {
     } else {
       await User.create({
         name,
-        email,
+        email: normalizedEmail,
         password: hashedPassword,
         role: "user",
         isEmailVerified: false,
