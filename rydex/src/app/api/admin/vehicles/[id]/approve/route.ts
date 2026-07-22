@@ -28,9 +28,10 @@ export async function POST(
     vehicle.rejectionReason = undefined;
     await vehicle.save();
 
-    // 🔥 Move vendor to LIVE step (7)
+    // 🔥 Move vendor to LIVE step (7) and approve vendorStatus
     await User.findByIdAndUpdate(vehicle.owner, {
       vendorOnboardingStep: 7,
+      vendorStatus: "approved",
     });
 
     return NextResponse.json({
