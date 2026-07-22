@@ -51,12 +51,11 @@ export async function POST(
       );
     }
 
-    /* ---------- APPROVE ---------- */
-    user.vendorStatus = "approved";
+    /* ---------- APPROVE DOCUMENTS ---------- */
+    user.vendorStatus = "pending";
     user.isVendorBlocked = false;
-    user.vendorOnboardingStep=4
+    user.vendorOnboardingStep = 4;
     user.videoKycStatus = "pending";
-    user.vendorApprovedAt = new Date(); // optional field
     await user.save();
 
     return NextResponse.json({
