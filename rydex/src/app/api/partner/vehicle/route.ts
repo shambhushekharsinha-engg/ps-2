@@ -56,6 +56,19 @@ export async function POST(req: NextRequest) {
 
     const vehicleNumber = number.toUpperCase();
 
+    /* ---------- DUPLICATE NUMBER CHECK (OTHER USERS) ---------- */
+    const duplicate = await Vehicle.findOne({
+      number: vehicleNumber,
+      owner: { $ne: user._id },
+    });
+
+    if (duplicate) {
+      return NextResponse.json(
+        { message: "Vehicle registration number already registered by another user" },
+        { status: 409 }
+      );
+    }
+
     /* ---------- FIND EXISTING VEHICLE (OWNER BASED) ---------- */
     let vehicle = await Vehicle.findOne({ owner: user._id });
 
@@ -73,18 +86,6 @@ export async function POST(req: NextRequest) {
         updated: true,
         nextStep: "/partner/onboard/documents",
       });
-    }
-
-    /* ---------- DUPLICATE NUMBER CHECK (OTHER USERS) ---------- */
-    const duplicate = await Vehicle.findOne({
-      number: vehicleNumber,
-    });
-
-    if (duplicate) {
-      return NextResponse.json(
-        { message: "Vehicle already registered" },
-        { status: 409 }
-      );
     }
 
     /* ===== CREATE MODE ===== */
