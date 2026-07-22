@@ -122,9 +122,13 @@ export default function LiveRideMap({
   const showPickupRoute  = status === "arriving" && routeToPickup.length > 0;
   const showDropRoute    = status !== "completed" && routeToDrop.length > 0;
 
+  const carMarkerRef = useRef<HTMLDivElement | null>(null);
+
   const rotateCar = (from: [number, number], to: [number, number]) => {
-    const angle = Math.atan2(to[0] - from[0], to[1] - from[1]) * (180 / Math.PI);
-    const el = document.getElementById("car-marker");
+    const deltaLat = to[0] - from[0];
+    const deltaLng = to[1] - from[1];
+    const angle = (Math.atan2(deltaLng, deltaLat) * 180) / Math.PI;
+    const el = carMarkerRef.current || document.getElementById("car-marker");
     if (el) el.style.transform = `rotate(${angle}deg)`;
   };
 
