@@ -25,6 +25,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+    const ACCOUNT_REGEX = /^[0-9]{9,18}$/;
+
+    const cleanedIfsc = String(ifsc).trim().toUpperCase();
+    const cleanedAccount = String(account).trim();
+
+    if (!IFSC_REGEX.test(cleanedIfsc)) {
+      return NextResponse.json(
+        { message: "Invalid IFSC code format (e.g. SBIN0001234)" },
+        { status: 400 }
+      );
+    }
+
+    if (!ACCOUNT_REGEX.test(cleanedAccount)) {
+      return NextResponse.json(
+        { message: "Invalid bank account number format (9-18 digits required)" },
+        { status: 400 }
+      );
+    }
+
     await connectDb();
 
     // 🔁 UPSERT bank details
